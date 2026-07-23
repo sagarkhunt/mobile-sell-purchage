@@ -67,9 +67,9 @@
 
                         <!-- Address -->
                         <div class="mb-3">
-                            <label for="address" class="form-label">Address <span class="text-danger">*</span></label>
+                            <label for="address" class="form-label">Address </label>
                             <textarea class="form-control @error('address') is-invalid @enderror" id="address"
-                                name="address" rows="3" required>{{ old('address', $sale->address) }}</textarea>
+                                name="address" rows="3">{{ old('address', $sale->address) }}</textarea>
                             @error('address')
                             <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
@@ -88,9 +88,9 @@
 
                             <!-- IMEI Number -->
                             <div class="col-md-6 mb-3">
-                                <label for="imei_no" class="form-label">IMEI Number</label>
+                                <label for="imei_no" class="form-label">IMEI Number <span class="text-danger">*</span></label>
                                 <input type="text" class="form-control @error('imei_no') is-invalid @enderror"
-                                    id="imei_no" name="imei_no" value="{{ old('imei_no', $sale->imei_no) }}">
+                                    id="imei_no" name="imei_no" value="{{ old('imei_no', $sale->imei_no) }}" required>
                                 @error('imei_no')
                                 <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror

@@ -54,9 +54,9 @@
 
                         <!-- Customer Mobile -->
                         <div class="col-md-6 mb-3">
-                            <label for="customer_mobile" class="form-label">Customer Mobile <span class="text-danger">*</span></label>
+                            <label for="customer_mobile" class="form-label">Customer Mobile </label>
                             <input type="text" class="form-control @error('customer_mobile') is-invalid @enderror"
-                                id="customer_mobile" name="customer_mobile" value="{{ old('customer_mobile') }}" required>
+                                id="customer_mobile" name="customer_mobile" value="{{ old('customer_mobile') }}">
                             @error('customer_mobile')
                             <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
@@ -65,9 +65,9 @@
 
                     <!-- Address -->
                     <div class="mb-3">
-                        <label for="address" class="form-label">Address <span class="text-danger">*</span></label>
+                        <label for="address" class="form-label">Address </label>
                         <textarea class="form-control @error('address') is-invalid @enderror" id="address"
-                            name="address" rows="3" required>{{ old('address') }}</textarea>
+                            name="address" rows="3">{{ old('address') }}</textarea>
                         @error('address')
                         <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
@@ -123,9 +123,9 @@
                     <div class="row">
                         <!-- Invoice Bill Photo -->
                         <div class="col-md-6 mb-3">
-                            <label for="invoice_bill_photo" class="form-label">Invoice Bill Photo <span class="text-danger">*</span></label>
+                            <label for="invoice_bill_photo" class="form-label">Invoice Bill Photo</label>
                             <input type="file" class="form-control @error('invoice_bill_photo') is-invalid @enderror"
-                                id="invoice_bill_photo" name="invoice_bill_photo" accept="image/*" required>
+                                id="invoice_bill_photo" name="invoice_bill_photo" accept="image/*">
                             <div class="form-text">Upload the purchase invoice/bill image</div>
                             @error('invoice_bill_photo')
                             <div class="invalid-feedback">{{ $message }}</div>

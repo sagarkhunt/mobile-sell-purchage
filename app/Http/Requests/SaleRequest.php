@@ -24,10 +24,10 @@ class SaleRequest extends FormRequest
         return [
             'customer_name' => 'required|string|max:255',
             'customer_mobile' => 'required|string|max:15',
-            'address' => 'required|string',
+            // 'address' => 'required|string',
             'mobile_model' => 'required|string|max:255',
             'sell_price' => 'required|numeric|min:0',
-            'imei_no' => 'nullable|string|max:255',
+            'imei_no' => 'required|string|max:255',
             'invoice_bill_photo' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
 
             // Exchange details validation
