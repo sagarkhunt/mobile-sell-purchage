@@ -1,5 +1,38 @@
 @extends('layouts.app')
 
+@push('styles')
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css" rel="stylesheet">
+<style>
+    .select2-container--bootstrap-5 .select2-selection {
+        min-height: 42px;
+        border-radius: 8px;
+        border: 1.5px solid #dee2e6;
+        font-size: 0.97rem;
+    }
+    .select2-container--bootstrap-5.select2-container--focus .select2-selection {
+        border-color: #4f46e5;
+        box-shadow: 0 0 0 3px rgba(79,70,229,0.15);
+    }
+    .select2-container--bootstrap-5 .select2-dropdown {
+        border-radius: 10px;
+        border: 1.5px solid #dee2e6;
+        box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+        font-size: 0.93rem;
+    }
+    .select2-container--bootstrap-5 .select2-results__option--highlighted {
+        background-color: #4f46e5;
+    }
+    .select2-container--bootstrap-5 .select2-search__field {
+        border-radius: 6px;
+        border: 1.5px solid #dee2e6;
+        padding: 6px 10px;
+        font-size: 0.92rem;
+    }
+    .select2-container { width: 100% !important; }
+</style>
+@endpush
+
 @section('title', 'New Sale - Mobile Sell Purchase System')
 @section('page-title', 'New Sale')
 
@@ -17,17 +50,79 @@
                 <form action="{{ route('sales.store') }}" method="POST" enctype="multipart/form-data">
                     @csrf
 
+                    {{-- ====== PURCHASE LINK SECTION ====== --}}
+                    <div class="card border-0 mb-4" style="background: linear-gradient(135deg, rgba(var(--bs-primary-rgb),0.06) 0%, rgba(var(--bs-primary-rgb),0.02) 100%); border-left: 4px solid var(--bs-primary) !important;">
+                        <div class="card-body py-3">
+                            <h6 class="fw-bold text-primary mb-3">
+                                <i class="bi bi-box-seam me-2"></i>
+                                Select Mobile from Inventory
+                                <span class="badge bg-secondary fw-normal ms-2" style="font-size:0.75rem;">Optional</span>
+                            </h6>
+                            <div class="row align-items-end">
+                                <div class="col-md-8 mb-3 mb-md-0">
+                                    <label for="purchase_id" class="form-label">Available Purchased Mobiles (Unsold)</label>
+                                    <select class="form-select select2-purchase" id="purchase_id" name="purchase_id">
+                                        <option value="">— Manual Entry (No Purchase Link) —</option>
+                                        @foreach($unsoldPurchases as $p)
+                                            <option value="{{ $p->id }}"
+                                                data-model="{{ $p->mobile_model }}"
+                                                data-imei="{{ $p->imei_no }}"
+                                                data-price="{{ $p->purchase_price }}"
+                                                {{ old('purchase_id') == $p->id ? 'selected' : '' }}>
+                                                {{ $p->invoice_no }} — {{ $p->mobile_model }}
+                                                @if($p->imei_no) (IMEI: {{ $p->imei_no }}) @endif
+                                                — ₹{{ number_format($p->purchase_price, 2) }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                    <div class="form-text">
+                                        <i class="bi bi-info-circle me-1"></i>
+                                        Selecting a mobile auto-fills model, IMEI, and purchase price. Leave blank for manual entry.
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div id="purchase_info_card" class="d-none">
+                                        <div class="alert alert-success py-2 mb-0">
+                                            <div class="d-flex align-items-center">
+                                                <i class="bi bi-check-circle-fill me-2 text-success"></i>
+                                                <div>
+                                                    <div class="fw-bold" id="info_model">—</div>
+                                                    <small class="text-muted" id="info_imei">—</small>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
                     <div class="row">
                         <!-- Invoice Number -->
-                        <div class="col-md-6 mb-3">
+                        <div class="col-md-4 mb-3">
                             <label for="invoice_no" class="form-label">Invoice Number</label>
                             <input type="text" class="form-control" id="invoice_no" name="invoice_no"
                                 value="{{ $invoiceNo }}" readonly>
                             <div class="form-text">Auto-generated invoice number</div>
                         </div>
 
+                        <!-- Purchase Price (read-only, auto-filled) -->
+                        <div class="col-md-4 mb-3" id="purchase_price_group">
+                            <label for="purchase_price_display" class="form-label">
+                                Purchase Price
+                                <span class="badge bg-secondary fw-normal ms-1" style="font-size:0.7rem;">Read-only</span>
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text">₹</span>
+                                <input type="text" class="form-control bg-light" id="purchase_price_display"
+                                    value="{{ old('purchase_price') ? number_format(old('purchase_price'), 2) : '—' }}" readonly>
+                                <input type="hidden" id="purchase_price" name="purchase_price" value="{{ old('purchase_price') }}">
+                            </div>
+                            <div class="form-text" id="purchase_price_hint">Populated automatically when a purchase is selected</div>
+                        </div>
+
                         <!-- Selling Price -->
-                        <div class="col-md-6 mb-3">
+                        <div class="col-md-4 mb-3">
                             <label for="sell_price" class="form-label">Selling Price <span class="text-danger">*</span></label>
                             <div class="input-group">
                                 <span class="input-group-text">₹</span>
@@ -38,6 +133,22 @@
                             @error('sell_price')
                             <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
+                        </div>
+                    </div>
+
+                    <!-- Profit / Loss Display -->
+                    <div class="row mb-3" id="profit_loss_row" style="display:none !important;">
+                        <div class="col-12">
+                            <div class="alert py-2 mb-0" id="profit_loss_alert">
+                                <div class="d-flex align-items-center justify-content-between">
+                                    <div>
+                                        <i class="bi bi-graph-up me-2" id="profit_loss_icon"></i>
+                                        <strong id="profit_loss_label">Profit / Loss</strong>
+                                    </div>
+                                    <span class="fw-bold fs-5" id="profit_loss_value">—</span>
+                                </div>
+                            </div>
+                            <input type="hidden" id="profit_loss" name="profit_loss">
                         </div>
                     </div>
 
@@ -67,7 +178,7 @@
                     <div class="mb-3">
                         <label for="address" class="form-label">Address </label>
                         <textarea class="form-control @error('address') is-invalid @enderror" id="address"
-                            name="address" rows="3">{{ old('address') }}</textarea>
+                            name="address" rows="2">{{ old('address') }}</textarea>
                         @error('address')
                         <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
@@ -78,7 +189,8 @@
                         <div class="col-md-6 mb-3">
                             <label for="mobile_model" class="form-label">Mobile Model <span class="text-danger">*</span></label>
                             <input type="text" class="form-control @error('mobile_model') is-invalid @enderror"
-                                id="mobile_model" name="mobile_model" value="{{ old('mobile_model') }}" required>
+                                id="mobile_model" name="mobile_model" value="{{ old('mobile_model') }}" required
+                                placeholder="Auto-filled or enter manually">
                             @error('mobile_model')
                             <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
@@ -86,9 +198,10 @@
 
                         <!-- IMEI Number -->
                         <div class="col-md-6 mb-3">
-                            <label for="imei_no" class="form-label">IMEI Number <span class="text-danger">*</span></label>
+                            <label for="imei_no" class="form-label">IMEI Number</label>
                             <input type="text" class="form-control @error('imei_no') is-invalid @enderror"
-                                id="imei_no" name="imei_no" value="{{ old('imei_no') }}" required>
+                                id="imei_no" name="imei_no" value="{{ old('imei_no') }}"
+                                placeholder="Auto-filled or enter manually">
                             @error('imei_no')
                             <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
@@ -179,7 +292,7 @@
                         </a>
                         <button type="submit" class="btn btn-success">
                             <i class="bi bi-check-circle me-2"></i>
-                            Create Sale & Generate Bill
+                            Create Sale &amp; Generate Bill
                         </button>
                     </div>
                 </form>
@@ -189,66 +302,143 @@
 </div>
 @endsection
 
+@push('scripts')
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+@endpush
+
 @section('scripts')
 <script>
-    document.addEventListener('DOMContentLoaded', function() {
-        // Preview images before upload
-        const imageInputs = document.querySelectorAll('input[type="file"]');
-        imageInputs.forEach(input => {
-            input.addEventListener('change', function() {
-                const file = this.files[0];
-                if (file) {
-                    // Validate file size (2MB)
-                    if (file.size > 2 * 1024 * 1024) {
-                        alert('File size must be less than 2MB');
-                        this.value = '';
-                        return;
-                    }
-
-                    // Validate file type
-                    if (!file.type.startsWith('image/')) {
-                        alert('Please select an image file');
-                        this.value = '';
-                        return;
-                    }
-                }
-            });
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize Select2 on the purchase dropdown
+    if (typeof $.fn.select2 !== 'undefined') {
+        $('.select2-purchase').select2({
+            theme: 'bootstrap-5',
+            placeholder: '🔍 Search mobile by model, IMEI, invoice...',
+            allowClear: true,
+            width: '100%',
         });
 
-        // Auto-format mobile number
-        const mobileInput = document.getElementById('customer_mobile');
-        mobileInput.addEventListener('input', function() {
-            let value = this.value.replace(/\D/g, '');
-            if (value.length > 10) {
-                value = value.substring(0, 10);
-            }
-            this.value = value;
+        // Select2 fires a custom change event — bridge it to the native handler
+        $('.select2-purchase').on('select2:select select2:clear', function() {
+            onPurchaseChange();
         });
+    }
 
-        // Exchange details toggle
-        const exchangeModel = document.getElementById('exchange_model');
-        const exchangeImei = document.getElementById('exchange_imei');
-        const exchangePrice = document.getElementById('exchange_price');
-        const exchangeCondition = document.getElementById('exchange_condition');
+    const purchaseSelect    = document.getElementById('purchase_id');
+    const mobileModelInput  = document.getElementById('mobile_model');
+    const imeiInput         = document.getElementById('imei_no');
+    const purchasePriceHid  = document.getElementById('purchase_price');
+    const purchasePriceDisp = document.getElementById('purchase_price_display');
+    const sellPriceInput    = document.getElementById('sell_price');
+    const profitLossRow     = document.getElementById('profit_loss_row');
+    const profitLossAlert   = document.getElementById('profit_loss_alert');
+    const profitLossValue   = document.getElementById('profit_loss_value');
+    const profitLossLabel   = document.getElementById('profit_loss_label');
+    const profitLossIcon    = document.getElementById('profit_loss_icon');
+    const profitLossHid     = document.getElementById('profit_loss');
+    const infoCard          = document.getElementById('purchase_info_card');
+    const infoModel         = document.getElementById('info_model');
+    const infoImei          = document.getElementById('info_imei');
 
-        function toggleExchangeFields() {
-            const hasModel = exchangeModel.value.trim() !== '';
-            const hasPrice = exchangePrice.value.trim() !== '';
+    let currentPurchasePrice = null;
 
-            if (hasModel || hasPrice) {
-                exchangeImei.required = true;
-                exchangePrice.required = true;
-                exchangeCondition.required = true;
-            } else {
-                exchangeImei.required = false;
-                exchangePrice.required = false;
-                exchangeCondition.required = false;
-            }
+    function updateProfitLoss() {
+        if (currentPurchasePrice === null) {
+            profitLossRow.style.setProperty('display', 'none', 'important');
+            return;
+        }
+        const sellPrice = parseFloat(sellPriceInput.value) || 0;
+        const pl = sellPrice - currentPurchasePrice;
+        profitLossHid.value = pl.toFixed(2);
+        profitLossValue.textContent = (pl >= 0 ? '+' : '') + '₹' + Math.abs(pl).toLocaleString('en-IN', {minimumFractionDigits: 2});
+
+        if (pl > 0) {
+            profitLossAlert.className = 'alert alert-success py-2 mb-0';
+            profitLossIcon.className  = 'bi bi-graph-up-arrow me-2 text-success';
+            profitLossLabel.textContent = '🟢 Profit';
+            profitLossValue.className = 'fw-bold fs-5 text-success';
+        } else if (pl < 0) {
+            profitLossAlert.className = 'alert alert-danger py-2 mb-0';
+            profitLossIcon.className  = 'bi bi-graph-down-arrow me-2 text-danger';
+            profitLossLabel.textContent = '🔴 Loss';
+            profitLossValue.className = 'fw-bold fs-5 text-danger';
+        } else {
+            profitLossAlert.className = 'alert alert-secondary py-2 mb-0';
+            profitLossIcon.className  = 'bi bi-dash-circle me-2 text-secondary';
+            profitLossLabel.textContent = '⚪ Break Even';
+            profitLossValue.className = 'fw-bold fs-5 text-secondary';
+        }
+        profitLossRow.style.removeProperty('display');
+    }
+
+    function onPurchaseChange() {
+        const selected = purchaseSelect.options[purchaseSelect.selectedIndex];
+        const purchaseId = purchaseSelect.value;
+
+        if (!purchaseId) {
+            // Reset to manual entry
+            currentPurchasePrice = null;
+            purchasePriceDisp.value = '—';
+            purchasePriceHid.value  = '';
+            profitLossRow.style.setProperty('display', 'none', 'important');
+            profitLossHid.value = '';
+            infoCard.classList.add('d-none');
+            // Don't clear model/imei — allow manual entry
+            return;
         }
 
-        [exchangeModel, exchangePrice].forEach(input => {
-            input.addEventListener('input', toggleExchangeFields);
+        const model = selected.dataset.model || '';
+        const imei  = selected.dataset.imei  || '';
+        const price = parseFloat(selected.dataset.price) || 0;
+
+        mobileModelInput.value   = model;
+        imeiInput.value          = imei;
+        currentPurchasePrice     = price;
+        purchasePriceDisp.value  = '₹' + price.toLocaleString('en-IN', {minimumFractionDigits: 2});
+        purchasePriceHid.value   = price;
+
+        infoModel.textContent = model;
+        infoImei.textContent  = imei ? ('IMEI: ' + imei) : 'No IMEI on record';
+        infoCard.classList.remove('d-none');
+
+        updateProfitLoss();
+    }
+
+    purchaseSelect.addEventListener('change', onPurchaseChange);
+    sellPriceInput.addEventListener('input', updateProfitLoss);
+
+    // Trigger on page load (for old() values)
+    if (purchaseSelect.value) {
+        onPurchaseChange();
+    }
+
+    // Preview images before upload
+    const imageInputs = document.querySelectorAll('input[type="file"]');
+    imageInputs.forEach(input => {
+        input.addEventListener('change', function() {
+            const file = this.files[0];
+            if (file) {
+                if (file.size > 2 * 1024 * 1024) {
+                    alert('File size must be less than 2MB');
+                    this.value = '';
+                    return;
+                }
+                if (!file.type.startsWith('image/')) {
+                    alert('Please select an image file');
+                    this.value = '';
+                    return;
+                }
+            }
         });
     });
+
+    // Auto-format mobile number
+    const mobileInput = document.getElementById('customer_mobile');
+    mobileInput.addEventListener('input', function() {
+        let value = this.value.replace(/\D/g, '');
+        if (value.length > 10) value = value.substring(0, 10);
+        this.value = value;
+    });
+});
 </script>
 @endsection

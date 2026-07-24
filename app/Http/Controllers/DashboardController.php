@@ -62,12 +62,16 @@ class DashboardController extends Controller
 
             // Get dashboard statistics
             $stats = [
-                'total_purchase_amount' => (float) $purchaseQuery->sum('purchase_price'),
-                'total_selling_amount' => (float) $saleQuery->sum('sell_price'),
+                'total_purchase_amount'    => (float) $purchaseQuery->sum('purchase_price'),
+                'total_selling_amount'     => (float) $saleQuery->sum('sell_price'),
                 'total_mobile_selling_count' => $saleQuery->count(),
-                'total_purchase_count' => $purchaseQuery->count(),
-                'current_stock' => $this->calculateCurrentStock($startDate, $endDate),
-                'monthly_overview' => $this->getMonthlyOverview($startDate, $endDate),
+                'total_purchase_count'     => $purchaseQuery->count(),
+                'total_profit_loss'        => (float) Sale::when($startDate, fn($q) => $q->where('created_at', '>=', $startDate))
+                                                        ->when($endDate, fn($q) => $q->where('created_at', '<=', $endDate))
+                                                        ->whereNotNull('profit_loss')
+                                                        ->sum('profit_loss'),
+                'current_stock'            => $this->calculateCurrentStock($startDate, $endDate),
+                'monthly_overview'         => $this->getMonthlyOverview($startDate, $endDate),
             ];
 
             return view('dashboard.index', compact('stats', 'preset', 'startDate', 'endDate'));
@@ -109,22 +113,11 @@ class DashboardController extends Controller
     }
 
     /**
-     * Calculate current stock status
+     * Calculate current stock status using is_sold flag for accuracy
      */
     private function calculateCurrentStock($startDate = null, $endDate = null): array
     {
         try {
-            // Get ALL purchases and sales grouped by mobile model (to calculate absolute current stock)
-            $allPurchases = Purchase::selectRaw('mobile_model, COUNT(*) as purchase_count')
-                ->groupBy('mobile_model')
-                ->get()
-                ->keyBy('mobile_model');
-
-            $allSales = Sale::selectRaw('mobile_model, COUNT(*) as sale_count')
-                ->groupBy('mobile_model')
-                ->get()
-                ->keyBy('mobile_model');
-
             // Get FILTERED purchases and sales for the columns
             $purchaseQuery = Purchase::selectRaw('mobile_model, COUNT(*) as purchase_count, SUM(purchase_price) as total_purchase_amount')
                 ->groupBy('mobile_model');
@@ -142,34 +135,33 @@ class DashboardController extends Controller
             }
 
             $filteredPurchases = $purchaseQuery->get()->keyBy('mobile_model');
-            $filteredSales = $saleQuery->get()->keyBy('mobile_model');
+            $filteredSales     = $saleQuery->get()->keyBy('mobile_model');
+
+            // For accurate stock, use is_sold flag (count all-time unsold per model)
+            $unsoldByModel = Purchase::selectRaw('mobile_model, COUNT(*) as unsold_count')
+                ->where('is_sold', false)
+                ->groupBy('mobile_model')
+                ->get()
+                ->keyBy('mobile_model');
 
             $stock = [];
-
-            // We iterate over all models that exist either in absolute terms or in the filtered list
-            $allModels = $allPurchases->keys()
-                ->merge($allSales->keys())
-                ->merge($filteredPurchases->keys())
+            $allModels = $filteredPurchases->keys()
                 ->merge($filteredSales->keys())
+                ->merge($unsoldByModel->keys())
                 ->unique();
 
             foreach ($allModels as $model) {
-                // Absolute stock calculation
-                $absPurchaseCount = $allPurchases->get($model)?->purchase_count ?? 0;
-                $absSaleCount = $allSales->get($model)?->sale_count ?? 0;
-                $currentStockCount = max(0, $absPurchaseCount - $absSaleCount);
-
-                // Filtered counts/amounts
                 $filteredPurchase = $filteredPurchases->get($model);
-                $filteredSale = $filteredSales->get($model);
+                $filteredSale     = $filteredSales->get($model);
+                $stockCount       = $unsoldByModel->get($model)?->unsold_count ?? 0;
 
                 $stock[] = [
-                    'model' => $model,
-                    'purchase_count' => $filteredPurchase?->purchase_count ?? 0,
-                    'sale_count' => $filteredSale?->sale_count ?? 0,
-                    'stock_count' => $currentStockCount,
-                    'total_purchase_amount' => $filteredPurchase?->total_purchase_amount ?? 0,
-                    'total_sale_amount' => $filteredSale?->total_sale_amount ?? 0,
+                    'model'                => $model,
+                    'purchase_count'       => $filteredPurchase?->purchase_count ?? 0,
+                    'sale_count'           => $filteredSale?->sale_count ?? 0,
+                    'stock_count'          => $stockCount,
+                    'total_purchase_amount'=> $filteredPurchase?->total_purchase_amount ?? 0,
+                    'total_sale_amount'    => $filteredSale?->total_sale_amount ?? 0,
                 ];
             }
 

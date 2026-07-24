@@ -96,7 +96,6 @@
                         </div>
                     </div>
 
-                    <!-- Exchange Details Section -->
                     @if($sale->hasExchange())
                     <div class="row mt-4">
                         <div class="col-12">
@@ -135,6 +134,73 @@
                                         </div>
                                     </div>
                                 </div>
+                            </div>
+                        </div>
+                    </div>
+                    @endif
+
+                    {{-- ====== PURCHASE LINK & PROFIT/LOSS SECTION ====== --}}
+                    @if($sale->hasPurchaseLink())
+                    <div class="row mt-4">
+                        <div class="col-md-6">
+                            <div class="p-3 border rounded-3 h-100" style="background: linear-gradient(135deg, rgba(13,110,253,0.05) 0%, rgba(13,110,253,0.01) 100%); border-color: rgba(13,110,253,0.2) !important;">
+                                <h6 class="text-primary fw-bold mb-3 d-flex align-items-center">
+                                    <i class="bi bi-box-seam me-2 fs-5"></i>
+                                    Linked Purchase Record
+                                </h6>
+                                <table class="table table-borderless table-sm mb-0">
+                                    <tr>
+                                        <td class="text-muted fw-medium" style="width: 150px;">Purchase Invoice:</td>
+                                        <td>
+                                            <a href="{{ route('purchases.show', $sale->purchase) }}" class="badge bg-primary text-decoration-none fs-6">
+                                                {{ $sale->purchase->invoice_no }}
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    <tr style="height: 8px;"></tr>
+                                    <tr>
+                                        <td class="text-muted fw-medium">Seller Name:</td>
+                                        <td class="fw-semibold">{{ $sale->purchase->customer_name }}</td>
+                                    </tr>
+                                    <tr style="height: 8px;"></tr>
+                                    <tr>
+                                        <td class="text-muted fw-medium">Purchased On:</td>
+                                        <td class="fw-semibold">{{ $sale->purchase->created_at->format('M d, Y') }}</td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            @php
+                                $pl = $sale->profit_loss;
+                                $isProfit = $pl > 0;
+                                $isLoss   = $pl < 0;
+                            @endphp
+                            <div class="p-3 rounded-3 h-100 {{ $isProfit ? 'bg-success bg-opacity-10 border border-success border-opacity-25' : ($isLoss ? 'bg-danger bg-opacity-10 border border-danger border-opacity-25' : 'bg-secondary bg-opacity-10 border') }}">
+                                <h6 class="fw-bold mb-3 d-flex align-items-center {{ $isProfit ? 'text-success' : ($isLoss ? 'text-danger' : 'text-secondary') }}">
+                                    <i class="bi {{ $isProfit ? 'bi-graph-up-arrow' : ($isLoss ? 'bi-graph-down-arrow' : 'bi-dash-circle') }} me-2 fs-5"></i>
+                                    Profit / Loss Analysis
+                                </h6>
+                                <table class="table table-borderless table-sm mb-0 bg-transparent">
+                                    <tr>
+                                        <td class="text-muted fw-medium" style="width: 150px;">Purchase Price:</td>
+                                        <td class="fw-semibold">₹{{ number_format($sale->purchase_price, 2) }}</td>
+                                    </tr>
+                                    <tr style="height: 8px;"></tr>
+                                    <tr>
+                                        <td class="text-muted fw-medium">Selling Price:</td>
+                                        <td class="fw-semibold">₹{{ number_format($sale->sell_price, 2) }}</td>
+                                    </tr>
+                                    <tr><td colspan="2"><hr class="my-1"></td></tr>
+                                    <tr>
+                                        <td class="fw-bold">{{ $isProfit ? 'Profit:' : ($isLoss ? 'Loss:' : 'Result:') }}</td>
+                                        <td>
+                                            <span class="fw-bold fs-4 {{ $isProfit ? 'text-success' : ($isLoss ? 'text-danger' : 'text-secondary') }}">
+                                                {{ $pl !== null ? (($pl >= 0 ? '+' : '') . '₹' . number_format(abs($pl), 2)) : '—' }}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                </table>
                             </div>
                         </div>
                     </div>

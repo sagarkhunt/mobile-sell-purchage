@@ -79,6 +79,7 @@
                             <th>Mobile Model</th>
                             <th>IMEI</th>
                             <th>Price</th>
+                            <th>Profit/Loss</th>
                             <th>Exchange</th>
                             <th>Date</th>
                             <th>Actions</th>
@@ -109,6 +110,16 @@
                             </td>
                             <td>
                                 <span class="fw-bold text-success">₹{{ number_format($sale->sell_price, 2) }}</span>
+                            </td>
+                            <td>
+                                @if($sale->profit_loss !== null)
+                                    @php $pl = $sale->profit_loss; @endphp
+                                    <span class="badge {{ $pl > 0 ? 'bg-success' : ($pl < 0 ? 'bg-danger' : 'bg-secondary') }}" title="Purchase: ₹{{ number_format($sale->purchase_price, 2) }}">
+                                        {{ $pl >= 0 ? '+' : '' }}₹{{ number_format(abs($pl), 2) }}
+                                    </span>
+                                @else
+                                    <span class="text-muted small">Manual</span>
+                                @endif
                             </td>
                             <td>
                                 @if($sale->hasExchange())
@@ -176,7 +187,7 @@
                         </tr>
                         @empty
                         <tr>
-                            <td colspan="8" class="text-center text-muted py-5">
+                            <td colspan="9" class="text-center text-muted py-5">
                                 <i class="bi bi-inbox display-4"></i>
                                 <p class="mt-3">No sales found</p>
                                 <a href="{{ route('sales.create') }}" class="btn btn-success">
@@ -207,6 +218,27 @@
 @section('scripts')
 <script>
     document.addEventListener('DOMContentLoaded', function() {
+        const searchInput = document.getElementById('search');
+        const form = searchInput ? searchInput.closest('form') : null;
+
+        if (searchInput && form) {
+            let debounceTimer;
+
+            // Auto-focus and place cursor at end if search has value
+            if (searchInput.value.trim() !== '') {
+                searchInput.focus();
+                const len = searchInput.value.length;
+                searchInput.setSelectionRange(len, len);
+            }
+
+            searchInput.addEventListener('input', function() {
+                clearTimeout(debounceTimer);
+                debounceTimer = setTimeout(function() {
+                    form.submit();
+                }, 400);
+            });
+        }
+
         // Auto-submit form when date inputs change
         const dateInputs = document.querySelectorAll('input[type="date"]');
         dateInputs.forEach(input => {

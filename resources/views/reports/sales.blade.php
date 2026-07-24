@@ -84,14 +84,16 @@
                 </div>
             </div>
         </div>
+        @php
+            $totalPL = $sales->filter(fn($s) => $s->profit_loss !== null)->sum('profit_loss');
+            $isPLProfit = $totalPL > 0;
+        @endphp
         <div class="col-md-4">
-            <div class="card bg-info text-white">
+            <div class="card text-white" style="background: {{ $isPLProfit ? '#198754' : ($totalPL < 0 ? '#dc3545' : '#6c757d') }};">
                 <div class="card-body text-center">
-                    <i class="bi bi-calendar display-4"></i>
-                    <h6 class="mt-2">
-                        {{ request('date_from', 'All Time') }} to {{ request('date_to', 'Now') }}
-                    </h6>
-                    <p class="mb-0">Report Period</p>
+                    <i class="bi {{ $isPLProfit ? 'bi-graph-up-arrow' : 'bi-graph-down-arrow' }} display-4"></i>
+                    <h3 class="mt-2">{{ $totalPL >= 0 ? '+' : '' }}₹{{ number_format(abs($totalPL), 2) }}</h3>
+                    <p class="mb-0">Total Profit / Loss</p>
                 </div>
             </div>
         </div>
@@ -115,7 +117,9 @@
                             <th>Customer</th>
                             <th>Mobile Model</th>
                             <th>IMEI</th>
-                            <th>Price</th>
+                            <th>Purchase Price</th>
+                            <th>Sell Price</th>
+                            <th>Profit/Loss</th>
                             <th>Exchange</th>
                             <th>Actions</th>
                         </tr>
@@ -143,7 +147,24 @@
                                 @endif
                             </td>
                             <td>
+                                @if($sale->purchase_price !== null)
+                                    <span class="text-primary">₹{{ number_format($sale->purchase_price, 2) }}</span>
+                                @else
+                                    <span class="text-muted">-</span>
+                                @endif
+                            </td>
+                            <td>
                                 <span class="fw-bold text-success">₹{{ number_format($sale->sell_price, 2) }}</span>
+                            </td>
+                            <td>
+                                @if($sale->profit_loss !== null)
+                                    @php $pl = $sale->profit_loss; @endphp
+                                    <span class="badge {{ $pl > 0 ? 'bg-success' : ($pl < 0 ? 'bg-danger' : 'bg-secondary') }}">
+                                        {{ $pl >= 0 ? '+' : '' }}₹{{ number_format(abs($pl), 2) }}
+                                    </span>
+                                @else
+                                    <span class="text-muted">-</span>
+                                @endif
                             </td>
                             <td>
                                 @if($sale->hasExchange())
@@ -164,7 +185,7 @@
                         </tr>
                         @empty
                         <tr>
-                            <td colspan="8" class="text-center text-muted py-5">
+                            <td colspan="10" class="text-center text-muted py-5">
                                 <i class="bi bi-inbox display-4"></i>
                                 <p class="mt-3">No sales found for the selected criteria</p>
                             </td>
@@ -191,6 +212,28 @@
 @section('scripts')
 <script>
     document.addEventListener('DOMContentLoaded', function() {
+        const textInputs = document.querySelectorAll('form input[type="text"]');
+        let debounceTimer;
+
+        textInputs.forEach(input => {
+            if (document.activeElement === input || input.value.trim() !== '') {
+                // Keep focus on the active input after page reload
+                if (input.value.trim() !== '' && !document.querySelector('form input[type="text"]:focus')) {
+                    input.focus();
+                    const len = input.value.length;
+                    input.setSelectionRange(len, len);
+                }
+            }
+
+            input.addEventListener('input', function() {
+                const form = this.closest('form');
+                clearTimeout(debounceTimer);
+                debounceTimer = setTimeout(function() {
+                    form.submit();
+                }, 400);
+            });
+        });
+
         // Auto-submit form when date inputs change
         const dateInputs = document.querySelectorAll('input[type="date"]');
         dateInputs.forEach(input => {

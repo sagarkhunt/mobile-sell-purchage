@@ -109,6 +109,44 @@
     </div>
 </div>
 
+<div class="row mb-2">
+    {{-- Profit/Loss Summary Card --}}
+    <div class="col-12 mb-4">
+        @php
+            $pl = $stats['total_profit_loss'];
+            $isProfit = $pl > 0;
+            $isLoss   = $pl < 0;
+        @endphp
+        <div class="card border-0 shadow-sm"
+            style="background: {{ $isProfit ? 'linear-gradient(135deg,#198754,#20c997)' : ($isLoss ? 'linear-gradient(135deg,#dc3545,#fd7e14)' : 'linear-gradient(135deg,#6c757d,#adb5bd)') }}; color: #fff; border-radius: 14px;">
+            <div class="card-body py-3">
+                <div class="row align-items-center">
+                    <div class="col-auto">
+                        <i class="bi {{ $isProfit ? 'bi-graph-up-arrow' : ($isLoss ? 'bi-graph-down-arrow' : 'bi-dash-circle') }} display-4 opacity-75"></i>
+                    </div>
+                    <div class="col">
+                        <div class="fw-semibold opacity-80 small text-uppercase letter-spacing-1">
+                            Total Profit / Loss (Linked Sales)
+                        </div>
+                        <div class="display-5 fw-bold">
+                            {{ $pl >= 0 ? '+' : '' }}₹{{ number_format(abs($pl), 2) }}
+                        </div>
+                        <div class="opacity-75 small mt-1">
+                            @if($isProfit) 🟢 You are in profit! @elseif($isLoss) 🔴 You are in loss. @else ⚪ Break even. @endif
+                            Based on sales linked to purchases.
+                        </div>
+                    </div>
+                    <div class="col-auto text-end">
+                        <a href="{{ route('reports.sales') }}" class="btn btn-light btn-sm text-dark fw-bold opacity-90">
+                            <i class="bi bi-file-earmark-text me-1"></i>View Report
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
 <div class="row">
     <!-- Chart Section -->
     <div class="col-lg-8 mb-4">

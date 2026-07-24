@@ -180,6 +180,28 @@
 @section('scripts')
 <script>
     document.addEventListener('DOMContentLoaded', function() {
+        const textInputs = document.querySelectorAll('form input[type="text"]');
+        let debounceTimer;
+
+        textInputs.forEach(input => {
+            if (document.activeElement === input || input.value.trim() !== '') {
+                // Keep focus on the active input after page reload
+                if (input.value.trim() !== '' && !document.querySelector('form input[type="text"]:focus')) {
+                    input.focus();
+                    const len = input.value.length;
+                    input.setSelectionRange(len, len);
+                }
+            }
+
+            input.addEventListener('input', function() {
+                const form = this.closest('form');
+                clearTimeout(debounceTimer);
+                debounceTimer = setTimeout(function() {
+                    form.submit();
+                }, 400);
+            });
+        });
+
         // Auto-submit form when date inputs change
         const dateInputs = document.querySelectorAll('input[type="date"]');
         dateInputs.forEach(input => {

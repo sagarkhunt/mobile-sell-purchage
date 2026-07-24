@@ -23,6 +23,7 @@
     <link href="{{ asset('css/custom.css') }}" rel="stylesheet">
     <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    @stack('styles')
 </head>
 
 <body>
@@ -182,6 +183,9 @@
         });
     </script>
 
+    <!-- jQuery (required for Select2) -->
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+    @stack('scripts')
     @yield('scripts')
 </body>
 

@@ -26,6 +26,8 @@ class Purchase extends Model
         'id_proof_back',
         'invoice_bill_photo',
         'live_photo',
+        'is_sold',
+        'sold_at',
     ];
 
     /**
@@ -35,7 +37,44 @@ class Purchase extends Model
      */
     protected $casts = [
         'purchase_price' => 'decimal:2',
+        'is_sold'        => 'boolean',
+        'sold_at'        => 'datetime',
     ];
+
+    /**
+     * A purchase can have one linked sale.
+     */
+    public function sale()
+    {
+        return $this->hasOne(Sale::class, 'purchase_id');
+    }
+
+    /**
+     * Scope: only unsold purchases.
+     */
+    public function scopeUnsold($query)
+    {
+        return $query->where('is_sold', false);
+    }
+
+    /**
+     * Scope: only sold purchases.
+     */
+    public function scopeSold($query)
+    {
+        return $query->where('is_sold', true);
+    }
+
+    /**
+     * Get unsold purchases formatted for a select dropdown.
+     * Returns collection with id, label, purchase_price, mobile_model, imei_no.
+     */
+    public static function getUnsoldForDropdown()
+    {
+        return self::unsold()
+            ->orderBy('created_at', 'desc')
+            ->get(['id', 'invoice_no', 'mobile_model', 'imei_no', 'purchase_price', 'customer_name']);
+    }
 
     /**
      * Generate unique invoice number

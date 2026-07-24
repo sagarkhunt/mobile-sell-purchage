@@ -104,6 +104,20 @@
             border-radius: 3px;
             font-size: 10px;
         }
+        .profit-badge {
+            background-color: #198754;
+            color: white;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 10px;
+        }
+        .loss-badge {
+            background-color: #dc3545;
+            color: white;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 10px;
+        }
     </style>
 </head>
 
@@ -125,9 +139,16 @@
             <span class="summary-label">Total Amount:</span>
             <span>₹{{ number_format($totalAmount, 2) }}</span>
         </div>
+        @php $totalPL = collect($sales)->filter(fn($s) => $s->profit_loss !== null)->sum('profit_loss'); @endphp
+        <div class="summary-row">
+            <span class="summary-label">Total Profit / Loss:</span>
+            <span style="color: {{ $totalPL >= 0 ? '#198754' : '#dc3545' }}; font-weight: bold;">
+                {{ $totalPL >= 0 ? '+' : '' }}₹{{ number_format(abs($totalPL), 2) }}
+            </span>
+        </div>
         <div class="summary-row">
             <span class="summary-label">Report Generated:</span>
-            <span>{{ date('M d, Y \a\t g:i A') }}</span>
+            <span>{{ date('M d, Y \at g:i A') }}</span>
         </div>
     </div>
 
@@ -139,7 +160,9 @@
                 <th>Customer</th>
                 <th>Mobile Model</th>
                 <th>IMEI</th>
-                <th>Price</th>
+                <th>Purchase Price</th>
+                <th>Sell Price</th>
+                <th>Profit/Loss</th>
                 <th>Exchange</th>
             </tr>
         </thead>
@@ -160,7 +183,20 @@
                     <span style="color: #999;">-</span>
                     @endif
                 </td>
+                <td class="text-right">
+                    {{ $sale->purchase_price !== null ? '₹'.number_format($sale->purchase_price, 2) : '-' }}
+                </td>
                 <td class="text-right">₹{{ number_format($sale->sell_price, 2) }}</td>
+                <td class="text-right">
+                    @if($sale->profit_loss !== null)
+                        @php $pl = $sale->profit_loss; @endphp
+                        <span class="{{ $pl > 0 ? 'profit-badge' : ($pl < 0 ? 'loss-badge' : '') }}">
+                            {{ $pl >= 0 ? '+' : '' }}₹{{ number_format(abs($pl), 2) }}
+                        </span>
+                    @else
+                        <span style="color:#999;">-</span>
+                    @endif
+                </td>
                 <td>
                     @if($sale->hasExchange())
                     <span class="exchange-badge">Yes</span>

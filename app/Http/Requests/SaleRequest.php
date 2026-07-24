@@ -22,18 +22,20 @@ class SaleRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'customer_name' => 'required|string|max:255',
-            'customer_mobile' => 'required|string|max:15',
-            // 'address' => 'required|string',
-            'mobile_model' => 'required|string|max:255',
-            'sell_price' => 'required|numeric|min:0',
-            'imei_no' => 'required|string|max:255',
+            'purchase_id'      => 'nullable|exists:purchases,id',
+            'customer_name'    => 'required|string|max:255',
+            'customer_mobile'  => 'required|string|max:15',
+            'mobile_model'     => 'required|string|max:255',
+            'sell_price'       => 'required|numeric|min:0',
+            'purchase_price'   => 'nullable|numeric|min:0',
+            'profit_loss'      => 'nullable|numeric',
+            'imei_no'          => 'nullable|string|max:255',
             'invoice_bill_photo' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
 
             // Exchange details validation
-            'exchange_model' => 'nullable|string|max:255',
-            'exchange_imei' => 'nullable|string|max:255',
-            'exchange_price' => 'nullable|numeric|min:0',
+            'exchange_model'     => 'nullable|string|max:255',
+            'exchange_imei'      => 'nullable|string|max:255',
+            'exchange_price'     => 'nullable|numeric|min:0',
             'exchange_condition' => 'nullable|string',
         ];
     }
@@ -46,15 +48,15 @@ class SaleRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'customer_name.required' => 'Customer name is required.',
+            'customer_name.required'   => 'Customer name is required.',
             'customer_mobile.required' => 'Customer mobile number is required.',
-            'address.required' => 'Customer address is required.',
-            'mobile_model.required' => 'Mobile model is required.',
-            'sell_price.required' => 'Selling price is required.',
-            'sell_price.numeric' => 'Selling price must be a valid number.',
-            'sell_price.min' => 'Selling price cannot be negative.',
-            'exchange_price.numeric' => 'Exchange price must be a valid number.',
-            'exchange_price.min' => 'Exchange price cannot be negative.',
+            'mobile_model.required'    => 'Mobile model is required.',
+            'sell_price.required'      => 'Selling price is required.',
+            'sell_price.numeric'       => 'Selling price must be a valid number.',
+            'sell_price.min'           => 'Selling price cannot be negative.',
+            'exchange_price.numeric'   => 'Exchange price must be a valid number.',
+            'exchange_price.min'       => 'Exchange price cannot be negative.',
+            'purchase_id.exists'       => 'The selected purchase does not exist.',
         ];
     }
 }

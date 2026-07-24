@@ -79,6 +79,7 @@
                             <th>Mobile Model</th>
                             <th>IMEI</th>
                             <th>Price</th>
+                            <th>Status</th>
                             <th>Date</th>
                             <th>Actions</th>
                         </tr>
@@ -107,7 +108,21 @@
                                 @endif
                             </td>
                             <td>
-                                <span class="fw-bold text-success">₹{{ number_format($purchase->purchase_price, 2) }}</span>
+                                <span class="fw-bold text-primary">₹{{ number_format($purchase->purchase_price, 2) }}</span>
+                            </td>
+                            <td>
+                                @if($purchase->is_sold)
+                                    <span class="badge bg-danger">
+                                        <i class="bi bi-bag-check me-1"></i>Sold
+                                    </span>
+                                    @if($purchase->sold_at)
+                                        <br><small class="text-muted">{{ $purchase->sold_at->format('M d, Y') }}</small>
+                                    @endif
+                                @else
+                                    <span class="badge bg-success">
+                                        <i class="bi bi-box-seam me-1"></i>In Stock
+                                    </span>
+                                @endif
                             </td>
                             <td>
                                 <small>{{ $purchase->created_at->format('M d, Y') }}</small>
@@ -136,7 +151,7 @@
                         </tr>
                         @empty
                         <tr>
-                            <td colspan="7" class="text-center text-muted py-5">
+                            <td colspan="8" class="text-center text-muted py-5">
                                 <i class="bi bi-inbox display-4"></i>
                                 <p class="mt-3">No purchases found</p>
                                 <a href="{{ route('purchases.create') }}" class="btn btn-success">
@@ -167,6 +182,27 @@
 @section('scripts')
 <script>
     document.addEventListener('DOMContentLoaded', function() {
+        const searchInput = document.getElementById('search');
+        const form = searchInput ? searchInput.closest('form') : null;
+
+        if (searchInput && form) {
+            let debounceTimer;
+
+            // Auto-focus and place cursor at end if search has value
+            if (searchInput.value.trim() !== '') {
+                searchInput.focus();
+                const len = searchInput.value.length;
+                searchInput.setSelectionRange(len, len);
+            }
+
+            searchInput.addEventListener('input', function() {
+                clearTimeout(debounceTimer);
+                debounceTimer = setTimeout(function() {
+                    form.submit();
+                }, 400);
+            });
+        }
+
         // Auto-submit form when date inputs change
         const dateInputs = document.querySelectorAll('input[type="date"]');
         dateInputs.forEach(input => {

@@ -50,6 +50,7 @@ Route::middleware(['auth'])->group(function () {
     Route::resource('sales', SaleController::class);
     Route::get('/sales/{sale}/bill', [SaleController::class, 'generateBill'])->name('sales.bill');
     Route::post('/sales/{sale}/whatsapp', [SaleController::class, 'sendBillViaWhatsApp'])->name('sales.whatsapp');
+    Route::get('/purchase-info/{purchase}', [SaleController::class, 'getPurchaseInfo'])->name('sales.purchase-info');
 
     // Report routes
     Route::get('/reports/purchase', [ReportController::class, 'purchaseReport'])->name('reports.purchase');

@@ -16,11 +16,14 @@ class Sale extends Model
      */
     protected $fillable = [
         'invoice_no',
+        'purchase_id',
         'customer_name',
         'customer_mobile',
         'address',
         'mobile_model',
         'sell_price',
+        'purchase_price',
+        'profit_loss',
         'imei_no',
         'invoice_bill_photo',
         'exchange_model',
@@ -35,9 +38,19 @@ class Sale extends Model
      * @var array<string, string>
      */
     protected $casts = [
-        'sell_price' => 'decimal:2',
+        'sell_price'     => 'decimal:2',
+        'purchase_price' => 'decimal:2',
+        'profit_loss'    => 'decimal:2',
         'exchange_price' => 'decimal:2',
     ];
+
+    /**
+     * A sale belongs to a purchase (optional).
+     */
+    public function purchase()
+    {
+        return $this->belongsTo(Purchase::class, 'purchase_id');
+    }
 
     /**
      * Generate unique invoice number
@@ -80,10 +93,26 @@ class Sale extends Model
     }
 
     /**
+     * Get total profit/loss across all sales
+     */
+    public static function getTotalProfitLoss(): float
+    {
+        return (float) self::whereNotNull('profit_loss')->sum('profit_loss');
+    }
+
+    /**
      * Check if this sale has exchange details
      */
     public function hasExchange(): bool
     {
         return !empty($this->exchange_model) && !empty($this->exchange_price);
+    }
+
+    /**
+     * Check if this sale is linked to a purchase
+     */
+    public function hasPurchaseLink(): bool
+    {
+        return !is_null($this->purchase_id);
     }
 }

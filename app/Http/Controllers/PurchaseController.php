@@ -23,6 +23,7 @@ class PurchaseController extends Controller
                 $search = $request->search;
                 $query->where(function ($q) use ($search) {
                     $q->where('customer_name', 'like', "%{$search}%")
+                        ->orWhere('customer_mobile', 'like', "%{$search}%")
                         ->orWhere('mobile_model', 'like', "%{$search}%")
                         ->orWhere('imei_no', 'like', "%{$search}%")
                         ->orWhere('invoice_no', 'like', "%{$search}%");
